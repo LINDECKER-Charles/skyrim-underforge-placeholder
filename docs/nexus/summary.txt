@@ -1,0 +1,1 @@
+Each of the three stands of the Underforge shows the totem of Hircine it still waits for, as a see-through glass cast. Examine one for its name and a small hint. The glass has no collision and never gets in the way when you place a totem. Optional SkyUI menu, no SKSE needed, light plugin, no edit of the cell.
