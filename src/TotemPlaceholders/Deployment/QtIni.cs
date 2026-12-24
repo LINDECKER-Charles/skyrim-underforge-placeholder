@@ -58,38 +58,55 @@ internal sealed class QtIni
 
     internal static string DecodeValue(string value)
     {
-        if (value.StartsWith(ByteArrayPrefix, StringComparison.Ordinal) && value.EndsWith(')'))
-        {
-            value = value[ByteArrayPrefix.Length..^1];
-        }
-        else if (value.Length >= 2 && value[0] == '"' && value[^1] == '"')
+        if (value.Length >= 2 && value[0] == '"' && value[^1] == '"')
         {
             value = value[1..^1];
         }
 
-        if (!value.Contains('\\', StringComparison.Ordinal))
+        var text = Unescape(value);
+        if (!text.StartsWith(ByteArrayPrefix, StringComparison.Ordinal) || !text.EndsWith(')'))
         {
-            return value;
+            return text;
         }
 
+        // Each character stands for one byte of UTF-8 text, unless something else than Qt wrote the letters as they are.
+        text = text[ByteArrayPrefix.Length..^1];
+        return text.All(char.IsAscii) || text.Any(c => c > byte.MaxValue) || !value.Contains(@"\x", StringComparison.Ordinal)
+            ? text
+            : Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(text));
+    }
+
+    private static string Unescape(string value)
+    {
         var builder = new StringBuilder(value.Length);
         for (var i = 0; i < value.Length; i++)
         {
-            var c = value[i];
-            if (c == '\\' && i + 1 < value.Length)
+            if (value[i] != '\\' || i + 1 == value.Length)
             {
-                var escaped = value[++i];
-                builder.Append(escaped switch
-                {
-                    'n' => '\n',
-                    'r' => '\r',
-                    't' => '\t',
-                    _ => escaped,
-                });
+                builder.Append(value[i]);
                 continue;
             }
 
-            builder.Append(c);
+            var escaped = value[++i];
+            if (escaped == 'x' && i + 1 < value.Length && char.IsAsciiHexDigit(value[i + 1]))
+            {
+                var code = 0;
+                while (i + 1 < value.Length && char.IsAsciiHexDigit(value[i + 1]))
+                {
+                    code = (code << 4) | Convert.ToInt32(value[++i].ToString(), 16);
+                }
+
+                builder.Append((char)code);
+                continue;
+            }
+
+            builder.Append(escaped switch
+            {
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                _ => escaped,
+            });
         }
 
         return builder.ToString();

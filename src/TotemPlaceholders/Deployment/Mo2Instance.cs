@@ -16,11 +16,13 @@ internal sealed record Mo2Instance(
     private const string BaseDirToken = "%BASE_DIR%";
 
     /// <summary>What every global instance that manages the game agrees on. Null when there is none, or a choice to make.</summary>
-    public static string? Agreed(string gameName, Func<Mo2Instance, string> path)
+    /// <param name="localAppData">Null: the folder of the current user.</param>
+    public static string? Agreed(string gameName, Func<Mo2Instance, string> path, string? localAppData = null)
     {
-        var answers = FindGlobalInstanceInis(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))
+        // The game first: an unfinished instance of another one must not stop us.
+        var answers = FindGlobalInstanceInis(localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))
+            .Where(i => QtIni.Load(i).Get("General", "gameName")?.StartsWith(gameName, StringComparison.OrdinalIgnoreCase) == true)
             .Select(Load)
-            .Where(i => i.GameName.StartsWith(gameName, StringComparison.OrdinalIgnoreCase))
             .Select(path)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();

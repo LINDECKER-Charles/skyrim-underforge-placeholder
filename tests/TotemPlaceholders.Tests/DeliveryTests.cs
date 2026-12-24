@@ -89,7 +89,41 @@ public class DeliveryTests
         Assert.Equal(Path.Combine(mods, Workspace.ModName), first.Folder);
         Assert.Equal(TotemCatalog.All.Count + 4, first.Written);
         Assert.Equal(0, second.Written);
+        Assert.Empty(second.Leftovers);
         Assert.Equal("other", File.ReadAllText(Path.Combine(mods, "Another mod", "Another.esp")));
+    }
+
+    /// <summary>The game would still load a script that a new version dropped.</summary>
+    [Fact]
+    public void Deploy_reports_what_an_earlier_version_left()
+    {
+        using var temp = new TempDirectory();
+        var workspace = Built(temp);
+        temp.File("old", "mods", Workspace.ModName, "Scripts", "Old.pex");
+
+        var deployed = Mo2Deployer.Deploy(workspace, temp.Dir("mods"));
+
+        Assert.Equal("Scripts/Old.pex", Assert.Single(deployed.Leftovers));
+        Assert.True(File.Exists(Path.Combine(deployed.Folder, "Scripts", "Old.pex")));
+    }
+
+    /// <summary>As Qt writes them: the bytes of a path in UTF-8, the letters of a text one by one.</summary>
+    [Theory]
+    [InlineData(@"@ByteArray(D:\\Jeux vid\xc3\xa9o\\Skyrim)", @"D:\Jeux vidéo\Skyrim")]
+    [InlineData(@"""@ByteArray(D:\\Jeux, vid\xc3\xa9o)""", @"D:\Jeux, vidéo")]
+    [InlineData(@"D:\\Vid\xe9os\\mods", @"D:\Vidéos\mods")]
+    [InlineData(@"@ByteArray(D:\\xEdit)", @"D:\xEdit")]
+    [InlineData("C:/Mods", "C:/Mods")]
+    public void A_path_with_an_accent_is_read_as_mod_organizer_wrote_it(string written, string expected) => Assert.Equal(expected, QtIni.DecodeValue(written));
+
+    [Fact]
+    public void An_unfinished_instance_of_another_game_is_left_aside()
+    {
+        using var temp = new TempDirectory();
+        temp.File("[General]\ngameName=Skyrim Special Edition\ngamePath=@ByteArray(D:\\\\Skyrim)\n", "ModOrganizer", "Skyrim", "ModOrganizer.ini");
+        temp.File("[General]\ngameName=Fallout 4\n", "ModOrganizer", "Fallout", "ModOrganizer.ini");
+
+        Assert.Equal(@"D:\Skyrim", Mo2Instance.Agreed("Skyrim Special Edition", i => i.GamePath, temp.Path));
     }
 
     [Fact]

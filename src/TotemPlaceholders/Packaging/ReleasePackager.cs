@@ -18,9 +18,7 @@ internal static class ReleasePackager
     public static IReadOnlyList<string> Files(Workspace workspace)
     {
         var dist = workspace.DistDirectory;
-        var files = Directory.Exists(dist)
-            ? Directory.EnumerateFiles(dist, "*", SearchOption.AllDirectories).Select(f => Relative(dist, f)).Order(StringComparer.Ordinal).ToList()
-            : [];
+        var files = Directory.Exists(dist) ? FilesIn(dist) : [];
         var needed = new[] { workspace.PluginPath, workspace.SequencePath }
             .Concat(TotemCatalog.All.Select(workspace.GlassPath))
             .Concat(Papyrus.ScriptCompiler.Sources(workspace).Select(s => Papyrus.ScriptCompiler.PexPath(workspace, s)))
@@ -28,6 +26,9 @@ internal static class ReleasePackager
         var missing = needed.Except(files, StringComparer.OrdinalIgnoreCase).ToList();
         return missing.Count == 0 ? files : throw BuildException.WithDetails("Dossier du mod incomplet, lancer d'abord la commande build :", missing);
     }
+
+    public static IReadOnlyList<string> FilesIn(string folder) =>
+        [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Select(f => Relative(folder, f)).Order(StringComparer.Ordinal)];
 
     /// <returns>The archive and its SHA-256.</returns>
     public static (string Path, string Sha256) Package(Workspace workspace, string version)

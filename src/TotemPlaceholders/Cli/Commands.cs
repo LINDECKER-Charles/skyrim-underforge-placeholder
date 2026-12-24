@@ -109,8 +109,13 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         }
 
         Log.Step("Dépôt dans MO2");
-        var (folder, written) = Mo2Deployer.Deploy(workspace, arguments.Mods);
+        var (folder, written, leftovers) = Mo2Deployer.Deploy(workspace, arguments.Mods);
         Log.Ok($"{folder} : {written} fichier(s) écrit(s)");
+        foreach (var leftover in leftovers)
+        {
+            Log.Warn($"{leftover} ne vient pas de cette version : à supprimer s'il vient d'une ancienne");
+        }
+
         Log.Info($"Reste à activer « {Workspace.ModName} » dans MO2.");
         return 0;
     }
