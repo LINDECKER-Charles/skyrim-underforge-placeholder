@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TotemPlaceholders/TotemPlaceholders.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TotemPlaceholders.Tests/TotemPlaceholders.Tests.csproj" />
+  </Folder>
+</Solution>

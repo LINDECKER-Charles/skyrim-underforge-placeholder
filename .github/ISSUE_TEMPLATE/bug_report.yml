@@ -1,0 +1,50 @@
+name: Bug report
+description: A glass cast that is missing, misplaced or wrong, a false hint, or a totem that cannot be placed
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game version
+      options:
+        - "1.5.97"
+        - 1.6.x or later
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and on which totem
+    validations:
+      required: true
+  - type: dropdown
+    id: save
+    attributes:
+      label: Save
+      options:
+        - New game
+        - Mod added to a save in progress
+    validations:
+      required: true
+  - type: input
+    id: quest
+    attributes:
+      label: Where the quest is
+      description: "In the console: `sqv CR12` gives the stage of Totems of Hircine."
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mods that change the Underforge, the Companions or werewolves
+      description: Overhauls of the room, quest changes, Unofficial Patch...
+  - type: textarea
+    id: log
+    attributes:
+      label: "Papyrus log lines containing `UFTP_`"
+      render: text
