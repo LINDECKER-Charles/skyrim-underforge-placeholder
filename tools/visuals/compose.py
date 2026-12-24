@@ -30,6 +30,19 @@ def font(size, style="Light Condensed"):
     return face
 
 
+def stroke(i):
+    """Outline of a stroke of the claw, 0 to 2: a curved blade, pointed at both ends, for a claw one high around (0, 0)."""
+    edge, back = [], []
+    for step in range(33):
+        t = step / 32
+        x = (i - 1) * 0.25 + 0.16 - 0.32 * t + 0.1 * math.sin(math.pi * t)
+        y = (abs(i - 1) - 0.5) * 0.12 + (t - 0.5) * 0.92
+        half = 0.062 * math.sin(math.pi * t) ** 0.8
+        edge.append((x - half, y))
+        back.append((x + half, y))
+    return edge + back[::-1]
+
+
 class Picture:
     """A view cropped to `size`, on which shades and text are laid."""
 
@@ -69,21 +82,12 @@ class Picture:
 
     def claws(self, middle, height, found):
         """Three strokes of a claw, one for each totem: plain once it is brought back, a mere outline until then."""
-        scale, wide = 4, 0.25  # of a stroke to the next, for a height of 1
+        scale = 4
         box = round(height * scale * 1.2)
         for i in range(3):
             drawn = Image.new("L", (box, box))
             pen, line = ImageDraw.Draw(drawn), max(3, round(height * scale * 0.022))
-            left, up = box / 2 + (i - 1) * wide * height * scale, box / 2 + (abs(i - 1) - 0.5) * 0.12 * height * scale
-            edge, back = [], []
-            for step in range(33):  # a curved blade, pointed at both ends
-                t = step / 32
-                x = left + (0.16 - 0.32 * t + 0.1 * math.sin(math.pi * t)) * height * scale
-                y = up + (t - 0.5) * 0.92 * height * scale
-                half = 0.062 * height * scale * math.sin(math.pi * t) ** 0.8
-                edge.append((x - half, y))
-                back.append((x + half, y))
-            blade = edge + back[::-1]
+            blade = [(box / 2 + x * height * scale, box / 2 + y * height * scale) for x, y in stroke(i)]
             if i < found:
                 pen.polygon(blade, fill=255)
             else:
@@ -316,4 +320,5 @@ def main():
     menu(frame("room"), full, ROOT / "src" / "Papyrus" / "UFTP_Menu.psc").caption("Hints, or just the glass", "Settings page for SkyUI, optional", 0).save(args.out, "menu")
 
 
-main()
+if __name__ == "__main__":
+    main()
