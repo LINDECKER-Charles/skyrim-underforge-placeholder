@@ -1,7 +1,7 @@
 # Page Nexus Mods
 
 Ce que contient chaque champ du formulaire « Add a mod » de Skyrim Special Edition. La page reste en **brouillon** : la
-publier est une décision du mainteneur.
+publier est une décision du mainteneur. Son numéro : `204948`.
 
 | Champ | Valeur |
 |---|---|
