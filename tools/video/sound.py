@@ -15,8 +15,8 @@ FX = "sound/fx"
 
 SCORE = "music/dungeon/cave/mus_dungeon_cave_02.xwm"
 SCORE_GAIN, SCORE_IN, SCORE_OUT = 3.0, 0.15, 1.7  # decibels, seconds to come in, seconds to go
-# What the cave sounds like: (file, decibels). The files loop.
-CAVE = ((f"{FX}/ambt/dungeon/cave/ambt_dungeon_cave_generic_2dlp.wav", -16.0), (f"{FX}/amb/dungeon/cave/drips/amb_dungeon_cave_drips_a_2dlp.wav", -9.0))
+# What the game plays in the Underforge under the music. The file loops.
+CAVE, CAVE_GAIN = f"{FX}/ambt/dungeon/cave/ambt_dungeon_cave_generic_2dlp.wav", -16.0
 GLASS = [f"{FX}/ui/focus/ui_menu_focus_0{n}.wav" for n in (2, 4, 5, 6)]
 PLACED = [f"{FX}/itm/generic/down/itm_generic_down_0{n}.wav" for n in (1, 2)]
 SHIMMER, NAMED = f"{FX}/ui/skills/perkselect/a/ui_perkselect_a_01.wav", f"{FX}/ui/ui_quest_new.wav"
@@ -65,9 +65,8 @@ def score(sounds, track):
 
 
 def cave(sounds, track):
-    for name, decibels in CAVE:
-        loop = sounds(name)
-        lay(track, loop[np.arange(len(track)) % len(loop)], 0.0, decibels)
+    loop = sounds(CAVE)
+    lay(track, loop[np.arange(len(track)) % len(loop)], 0.0, CAVE_GAIN)
 
 
 def effects(sounds, track, music):

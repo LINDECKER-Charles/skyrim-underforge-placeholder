@@ -23,8 +23,8 @@ HUNT, BROTHERHOOD, FEAR = (-44, 1510, -214), (274, 1446, -212), (284, 980, -211)
 WARM, COOL = (1.0, 0.78, 0.5), (0.62, 0.8, 1.0)
 
 
-def stand(key, back, cool=2.4):
-    return (key, 5.0, WARM), (back, cool, COOL)
+def stand(key, back):
+    return (key, 5.0, WARM), (back, 1.6, COOL)
 
 
 HUNT_LAMPS = stand((-26, 1447, -130), (-104, 1498, -170))
@@ -52,7 +52,7 @@ class Shot:
     held: float | None = None  # second from which the picture stays the same
     focus: tuple | None = None  # what stays sharp; everything does without it
     stop: float = 5.6
-    ambient: float = 0.45
+    ambient: float = 0.5
     exposure: float = 1.3
     within: tuple = (0.03, 0.03, 0.97, 0.97)  # part of the picture that holds the totems at the end: left, top, right, bottom
 
@@ -165,7 +165,7 @@ TITLES = (
     ("name", AT["name"], AT["stands"] - 0.1), ("missing", AT["stands"] + 0.35, AT["hint"] - 0.15), ("hint", AT["hint"] + 0.15, 14.7),
     ("place", AT["place"] + 0.5, AT["second"] - 0.05), ("full", AT["full"] + 0.3, AT["card"] - 0.1), ("end", AT["card"] + 0.15, LENGTH),
 )
-PROMPT = (AT["press"] - 1.3, AT["press"])  # "Examine", then the player presses the key
+PROMPT = (AT["press"] - 1.45, AT["press"])  # "Examine", then the player presses the key
 BOX_TIMES = (AT["press"] + 0.06, AT["place"] - 0.1)  # the message of the mod
 
 

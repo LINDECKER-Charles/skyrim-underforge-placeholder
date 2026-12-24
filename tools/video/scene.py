@@ -34,11 +34,8 @@ ICE, GOLD = (0.45, 0.78, 1.0), (1.0, 0.62, 0.2)
 POOL = "wrufcistern01basinblood01"
 STAND = "wrcampionstotemstand01"
 
-# How far the game moves these textures in one second (u, v), as the controllers of the beams of light say.
-FLOWS = {
-    "cloudtilelight.dds": (0.0, -1 / 36.667),
-    "dusttiny.dds": (0.0, -1 / 10.767),
-}
+# How far the game moves the mist of the beams of light in one second (u, v), as the controller of their mesh says.
+FLOWS = {"cloudtilelight.dds": (0.0, -1 / 36.667)}
 
 
 def adder(mat):
@@ -136,7 +133,7 @@ class Stage:
         self.scene.camera = self.camera
 
     def move_textures(self):
-        """What the game never leaves still: the mist and the dust in the beams of light."""
+        """What the game never leaves still: the mist in the beams of light."""
         for mat in [m for m in bpy.data.materials if m.node_tree]:
             add, tree = adder(mat), mat.node_tree
             for picture in [n for n in tree.nodes if n.bl_idname == "ShaderNodeTexImage" and n.image]:
@@ -287,7 +284,7 @@ def check(stage, shots):
             if not link.is_valid:
                 wrong.append(f"{mat.name} : lien refusé entre {link.from_node.name} et {link.to_node.name}")
     wrong += [f"texture illisible : {i.filepath}" for i in bpy.data.images if i.source == "FILE" and not i.size[0]]
-    for what, found, expected in (("totems", stage.totems, 3), ("socles", stage.stands, 3), ("textures mobiles", stage.flows, 2), ("nappe de la vasque", stage.pool, 1)):
+    for what, found, expected in (("totems", stage.totems, 3), ("socles", stage.stands, 3), ("textures mobiles", stage.flows, 1), ("nappe de la vasque", stage.pool, 1)):
         if len(found) != expected:
             wrong.append(f"{what} : {len(found)} au lieu de {expected}")
     bpy.context.view_layer.update()
@@ -340,11 +337,14 @@ def check(stage, shots):
                 if leaves(shot.within if i == shot.drawn - 1 or not shot.held else (0, 0, 1, 1), shot, box):
                     wrong.append(f"{shot.name} image {i} : {name} sort de la place prévue {box}")
                 glass = stage.totems[name][0]
-                points = [glass.matrix_world @ v.co for v in glass.data.vertices[::max(1, len(glass.data.vertices) // 60)]]
-                met = [obj.name if hit else "rien" for p in points for hit, _, _, _, obj, _ in (scene.ray_cast(graph, eye, (p - eye).normalized()),)]
-                hidden = [other for other in met if names.get(other) != name]
-                if len(hidden) > len(met) // 8:
-                    wrong.append(f"{shot.name} image {i} : {name} est caché à {len(hidden)}/{len(met)} par {', '.join(sorted(set(hidden)))}")
+                points = [glass.matrix_world @ v.co for v in list(glass.data.vertices)[::max(1, len(glass.data.vertices) // 60)]]
+                hidden = []
+                for p in points:
+                    hit, at, _, _, obj, _ = scene.ray_cast(graph, eye, (p - eye).normalized())
+                    if hit and names.get(obj.name) != name and (at - eye).length < (p - eye).length - 0.01:
+                        hidden.append(obj.name)
+                if len(hidden) > len(points) // 4:  # the rim of a stand hides the foot of what lies on it
+                    wrong.append(f"{shot.name} image {i} : {name} est caché à {len(hidden)}/{len(points)} par {', '.join(sorted(set(hidden)))}")
             if shot.focus:
                 p = world_to_camera_view(scene, camera, Vector(shot.focus) * UNIT)
                 boxes["net", i] = (round(p.x, 3), round(1 - p.y, 3), round(p.z, 2))

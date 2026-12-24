@@ -12,7 +12,7 @@ string[] archives = ["Skyrim - Interface.bsa", "Skyrim - Sounds.bsa"];
 string[] wanted =
 [
     "interface/fonts_en.swf", "interface/hudmenu.swf", "interface/messagebox.swf", "interface/exported/e.png.dds",
-    "music/dungeon/cave/mus_dungeon_cave_02.xwm", "sound/fx/ambt/dungeon/cave/", "sound/fx/amb/dungeon/cave/drips/",
+    "music/dungeon/cave/mus_dungeon_cave_02.xwm", "sound/fx/ambt/dungeon/cave/",
     "sound/fx/ui/", "sound/fx/itm/generic/down/",
 ];
 var output = Path.Combine(args[1], "work", "video", "game");
