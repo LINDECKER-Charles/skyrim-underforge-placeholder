@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- niflysharp wraps a 64-bit native library. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>TotemPlaceholders</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+    <PackageReference Include="niflysharp" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TotemPlaceholders.Tests" />
+  </ItemGroup>
+</Project>
