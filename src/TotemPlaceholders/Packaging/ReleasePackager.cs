@@ -4,8 +4,9 @@ using TotemPlaceholders.Totems;
 namespace TotemPlaceholders.Packaging;
 
 /// <summary>
-/// Release archive of the built mod folder, which a mod manager installs as is. Entries are sorted and dated alike: the
-/// same files give the same archive with a given .NET runtime.
+/// Release archive of the built mod folder, followed by the installer that thanks the player (see
+/// <see cref="FomodInstaller"/>). Entries are sorted and dated alike: the same files give the same archive with a given
+/// .NET runtime.
 /// </summary>
 internal static class ReleasePackager
 {
@@ -34,7 +35,15 @@ internal static class ReleasePackager
     public static (string Path, string Sha256) Package(Workspace workspace, string version)
     {
         var name = ArchiveFileName(version);
-        var archive = Zip(Files(workspace).Select(f => (f, File.ReadAllBytes(Path.Combine(workspace.DistDirectory, f)))));
+        var files = Files(workspace);
+        if (!File.Exists(workspace.BannerPath))
+        {
+            throw new BuildException($"{Relative(workspace.RepoRoot, workspace.BannerPath)} absent : bannière de l'installeur.");
+        }
+
+        var archive = Zip(
+            files.Select(f => (f, File.ReadAllBytes(Path.Combine(workspace.DistDirectory, f))))
+                .Concat(FomodInstaller.Entries(version, files, File.ReadAllBytes(workspace.BannerPath))));
         var sha256 = FileHash.Sha256(archive);
         var path = Path.Combine(workspace.ArtifactsDirectory, name);
         workspace.Fs.WriteAllBytes(path, archive);
