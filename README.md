@@ -49,6 +49,9 @@ requirement is Skyrim Special Edition, 1.5.97 or later.
 [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604) adds the settings page, and is optional.
 The place of the mod in the load order does not matter.
 
+MO2 and Vortex open a small installer with the banner of the mod and a single *Thanks* option, ticked and locked: there is
+nothing to choose, just confirm.
+
 You can add it to a save in progress: the stands show at once which totems are already back.
 
 ## Settings
