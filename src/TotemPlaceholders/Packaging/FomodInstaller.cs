@@ -17,7 +17,7 @@ internal static class FomodInstaller
     public const string BannerPath = "fomod/images/banner.jpg";
 
     private const string ModName = Workspace.ModName;
-    private const string Author = "ShirouEmiya2420";
+    private const string Author = "HexAnti";
     private const string Website = "https://www.nexusmods.com/skyrimspecialedition/mods/204948";
     private const string Summary = "Every totem still to bring back to the Underforge waits on its stand as a glass cast.";
     private const string ThanksOption = "Thanks";

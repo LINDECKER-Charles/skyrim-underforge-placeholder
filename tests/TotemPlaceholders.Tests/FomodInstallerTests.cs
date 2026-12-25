@@ -46,7 +46,9 @@ public class FomodInstallerTests
 
         Assert.Equal([FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath], first.Select(e => e.Path));
         Assert.All(first.Zip(second), pair => Assert.Equal(pair.First.Content, pair.Second.Content));
-        Assert.Equal("1.2.3", XElement.Parse(Encoding.UTF8.GetString(first[0].Content)).Element("Version")!.Value);
+        var info = XElement.Parse(Encoding.UTF8.GetString(first[0].Content));
+        Assert.Equal("HexAnti", info.Element("Author")!.Value);
+        Assert.Equal("1.2.3", info.Element("Version")!.Value);
         Assert.Equal("config", XElement.Parse(Encoding.UTF8.GetString(first[1].Content)).Name.LocalName);
         Assert.Same(banner, first[2].Content);
     }
