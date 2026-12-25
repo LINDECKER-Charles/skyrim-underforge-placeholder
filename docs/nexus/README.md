@@ -8,7 +8,7 @@ publier est une décision du mainteneur. Son numéro : `204948`.
 | Mod name | `Underforge Totem Placeholders` |
 | Category | *Guilds/Factions* |
 | Language | English |
-| Version | `1.1.0` |
+| Version | `1.1.1` |
 | Adult content | non |
 | Brief overview | `summary.txt` (350 caractères au plus) |
 | Description | `description.bbcode`, collée dans l'éditeur en mode BBCode |
