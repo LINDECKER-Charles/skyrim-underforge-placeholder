@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-25
+
+### Added
+
+- An installer for MO2 and Vortex: the banner of the mod and a single "Thanks" option, ticked and locked. The installed
+  files are unchanged.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

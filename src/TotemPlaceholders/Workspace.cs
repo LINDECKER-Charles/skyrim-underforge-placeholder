@@ -43,6 +43,9 @@ internal sealed record Workspace(string RepoRoot)
     /// <summary>Git-ignored output of <c>package</c>.</summary>
     public string ArtifactsDirectory => Path.Combine(RepoRoot, "artifacts");
 
+    /// <summary>Banner of the repository, also shown by the installer of the archive.</summary>
+    public string BannerPath => Path.Combine(RepoRoot, "docs", "images", "banner.jpg");
+
     public SafeFs Fs => new(RepoRoot);
 
     /// <summary>Glass mesh of a totem, as a record names it.</summary>
