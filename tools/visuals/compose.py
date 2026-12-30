@@ -6,7 +6,6 @@ The hints and the names are those of the built plugin and of the game, the menu 
 """
 import argparse
 import json
-import math
 import re
 from pathlib import Path
 
@@ -28,19 +27,6 @@ def font(size, style="Light Condensed"):
     face = ImageFont.truetype(str(FACE), size)
     face.set_variation_by_name(style)
     return face
-
-
-def stroke(i):
-    """Outline of a stroke of the claw, 0 to 2: a curved blade, pointed at both ends, for a claw one high around (0, 0)."""
-    edge, back = [], []
-    for step in range(33):
-        t = step / 32
-        x = (i - 1) * 0.25 + 0.16 - 0.32 * t + 0.1 * math.sin(math.pi * t)
-        y = (abs(i - 1) - 0.5) * 0.12 + (t - 0.5) * 0.92
-        half = 0.062 * math.sin(math.pi * t) ** 0.8
-        edge.append((x - half, y))
-        back.append((x + half, y))
-    return edge + back[::-1]
 
 
 class Picture:
@@ -81,22 +67,15 @@ class Picture:
         return total
 
     def claws(self, middle, height, found):
-        """Three strokes of a claw, one for each totem: plain once it is brought back, a mere outline until then."""
-        scale = 4
-        box = round(height * scale * 1.2)
-        for i in range(3):
-            drawn = Image.new("L", (box, box))
-            pen, line = ImageDraw.Draw(drawn), max(3, round(height * scale * 0.022))
-            blade = [(box / 2 + x * height * scale, box / 2 + y * height * scale) for x, y in stroke(i)]
-            if i < found:
-                pen.polygon(blade, fill=255)
-            else:
-                pen.line([*blade, blade[0]], fill=255, width=line, joint="curve")
-            small = drawn.resize((round(box / scale),) * 2, Image.Resampling.LANCZOS)
-            mark = Image.new("L", self.size)
-            mark.paste(small, (round(middle[0] - small.width / 2), round(middle[1] - small.height / 2)))
-            self.image.paste(Image.new("RGB", self.size, INK), mask=mark.filter(ImageFilter.GaussianBlur(max(2, height / 16))))
-            self.image.paste(Image.new("RGB", self.size, CREAM if i < found else GLASS), mask=mark)
+        """Three claws, one for each totem: gold once it is brought back, glass until then."""
+        with Image.open(ROOT / "docs" / "images" / f"emblem-claws-{found}.png") as image:
+            mark = image.crop(image.getchannel("A").getbbox()).convert("RGBa")  # premultiplied: no dark fringe
+        mark = mark.resize((round(mark.width * height / mark.height), height), Image.Resampling.LANCZOS).convert("RGBA")
+        at = (round(middle[0] - mark.width / 2), round(middle[1] - height / 2))
+        shape = Image.new("L", self.size)
+        shape.paste(mark.getchannel("A"), at)
+        self.image.paste(Image.new("RGB", self.size, INK), mask=shape.filter(ImageFilter.GaussianBlur(height / 11)))
+        self.image.paste(mark, at, mark)
 
     def leader(self, points):
         """A line that ends in a dot, drawn large then reduced: PIL does not smooth its lines."""
@@ -143,7 +122,7 @@ def titled(frame, size, scale, top, lines, mark=0):
     picture.shade([(0, 215), (0.3, 150), (0.56, 0), (1, 0)], horizontal=True)
     left, y = round(76 * scale), top
     if mark:
-        picture.claws((left + mark * 0.36, y - mark * 0.88), mark, 1)
+        picture.claws((left + mark * 0.39, y - mark * 0.88), mark, 3)
     picture.text((left, y), "SKYRIM SPECIAL EDITION", round(27 * scale), GREY, spacing=0.22)
     for word in TITLE:
         y += round(104 * scale)

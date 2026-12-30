@@ -7,10 +7,10 @@
 import argparse
 import html
 import json
+import math
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 from PIL import ImageFont
@@ -24,16 +24,27 @@ import toolkit
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WORK = ROOT / "work" / "video"
-sys.path.insert(0, str(ROOT / "tools" / "visuals"))
-from compose import stroke  # noqa: E402
 
 # The message, in pixels of the film: letters, lines, space between two paragraphs and between two letters, then its margins.
 LETTER, LINE, PARAGRAPH, SPACING = 39.6, 47, 30, 1.4
 SIDE, TOP, BOTTOM = 54, 50, 108  # the button is under the bottom margin
 
 
+def stroke(i):
+    """Outline of a stroke of the claw, 0 to 2: a curved blade, pointed at both ends, for a claw one high around (0, 0)."""
+    edge, back = [], []
+    for step in range(33):
+        t = step / 32
+        x = (i - 1) * 0.25 + 0.16 - 0.32 * t + 0.1 * math.sin(math.pi * t)
+        y = (abs(i - 1) - 0.5) * 0.12 + (t - 0.5) * 0.92
+        half = 0.062 * math.sin(math.pi * t) ** 0.8
+        edge.append((x - half, y))
+        back.append((x + half, y))
+    return edge + back[::-1]
+
+
 def sigil():
-    """The mark of the pictures of the mod, three strokes of a claw, drawn as the page draws all its marks: line by line."""
+    """The mark of the mod, three strokes of a claw, drawn as the page draws all its marks: line by line."""
     high = 140
     paths = "".join(
         f'<path class="drawn" pathLength="1" stroke-dasharray="1" d="M{" L".join(f"{71 + x * high:.1f} {75 + y * high:.1f}" for x, y in stroke(i))} Z" />'
