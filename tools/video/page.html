@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Underforge Totem Placeholders</title>
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Game Light"; src: url("assets/fonts/light.ttf"); }
+      @font-face { font-family: "Game Medium"; src: url("assets/fonts/medium.ttf"); }
+      @font-face { font-family: "Game Bold"; src: url("assets/fonts/bold.ttf"); }
+      :root { --cream: #e2d6b8; --white: #f4f3ee; --grey: #c3c5c4; --ink: 6, 8, 10; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1920px; height: 1080px; color: var(--cream); font-family: "Game Medium"; }
+      .clip { position: absolute; }
+      #plate { inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      .full { inset: 0; }
+      .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .shadow { text-shadow: 0 0 6px rgba(var(--ink), 0.9), 0 0 26px rgba(var(--ink), 0.75), 0 0 70px rgba(var(--ink), 0.55); }
+      .word { display: inline-block; white-space: pre; }
+
+      .edition { font: 40px "Game Light"; letter-spacing: 0.34em; margin-right: -0.34em; color: var(--grey); }
+      .title { font: 128px/1.08 "Game Bold"; letter-spacing: 0.035em; margin-right: -0.035em; }
+      .sigil { width: 142px; height: 150px; filter: drop-shadow(0 0 14px rgba(var(--ink), 0.9)); }
+      .veil { position: absolute; }
+      #name .veil { left: 260px; right: 260px; top: 210px; bottom: 210px; background: radial-gradient(closest-side, rgba(var(--ink), 0.62), rgba(var(--ink), 0)); }
+      #name .stack { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+
+      .line { left: 0; right: 0; bottom: 0; height: 420px; }
+      .line .veil { inset: 0; background: linear-gradient(to bottom, rgba(var(--ink), 0), rgba(var(--ink), 0.82) 78%); }
+      .line .text { position: absolute; left: 0; right: 0; bottom: 104px; text-align: center; }
+      .line .words, #place .words { font: 88px/1.12 "Game Medium"; letter-spacing: 0.085em; }
+      .rule { width: 460px; height: 2px; margin: 22px auto 0; background: linear-gradient(to right, transparent, var(--cream), transparent); }
+      #place { right: 0; top: 0; bottom: 0; width: 1010px; }
+      #place .veil { inset: 0; background: linear-gradient(to right, rgba(var(--ink), 0), rgba(var(--ink), 0.72) 46%); }
+      #place .text { position: absolute; left: 270px; right: 96px; top: 300px; }
+      #place .rule { margin: 26px 0 0; background: linear-gradient(to right, var(--cream), transparent); }
+
+      #aim { left: 870px; top: 450px; width: 180px; height: 180px; }
+      #aim .inner { width: 180px; height: 180px; background: url("assets/crosshair.svg") center / 56px 56px no-repeat; }
+      #prompt { left: 460px; width: 1000px; top: 640px; height: 130px; font-size: 42px; letter-spacing: 0.04em; color: #fff; text-align: center; }
+      #prompt .verb { display: flex; align-items: center; justify-content: center; gap: 14px; height: 60px; }
+      #prompt img { width: 52px; height: 52px; }
+      #prompt .thing { line-height: 56px; }
+
+      #box { left: {{box.left}}px; top: {{box.top}}px; width: {{box.width}}px; height: {{box.height}}px; }
+      #box .inner { position: relative; width: 100%; height: 100%; background: url("assets/box.svg") 0 0 / 100% 100% no-repeat; }
+      #box .told { position: absolute; left: {{side}}px; right: {{side}}px; top: {{top}}px; font: {{letter}}px/{{line}}px "Game Medium"; letter-spacing: {{spacing}}px; color: #fff; text-align: center; }
+      #box .told p + p { margin-top: {{paragraph}}px; }
+      #box .divider { position: absolute; left: {{side}}px; right: {{side}}px; bottom: {{bottom}}px; height: 4px; background: #999; opacity: 0.7; }
+      #box .button { position: absolute; left: 0; right: 0; bottom: 38px; height: 50px; font: {{letter}}px/50px "Game Medium"; letter-spacing: {{spacing}}px; color: #fff; text-align: center; }
+      #box .button i { display: inline-block; width: 18px; height: 27px; margin: 0 18px -2px; background: url("assets/marker.svg") left center no-repeat; }
+      #box .button i + i { background-position: right center; }
+
+      #end .stack { display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: -70px; }
+      #end .title { font-size: 112px; }
+      #end .facts { font: 46px "Game Light"; letter-spacing: 0.1em; color: var(--white); }
+      #end .notice { position: absolute; left: 0; right: 0; bottom: 74px; font: 36px "Game Light"; letter-spacing: 0.05em; color: var(--grey); text-align: center; }
+      #black { inset: 0; z-index: 9; }
+      #black .inner { position: absolute; inset: 0; background: #000; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{length}}" data-width="1920" data-height="1080">
+      <video id="plate" class="clip" src="assets/plate.mp4" muted playsinline data-start="0" data-duration="{{length}}" data-track-index="0"></video>
+      <audio id="music" src="assets/music.wav" data-start="0" data-duration="{{length}}" data-volume="1" data-track-index="10"></audio>
+      <audio id="effects" src="assets/effects.wav" data-start="0" data-duration="{{length}}" data-volume="1" data-track-index="11"></audio>
+
+      <section id="name" class="clip full center" data-start="{{name.start}}" data-duration="{{name.length}}" data-track-index="1">
+        <div class="veil"></div>
+        <div class="stack shadow">
+          {{sigil}}
+          <p class="edition">SKYRIM SPECIAL EDITION</p>
+          <h1 class="title"><span class="row">UNDERFORGE</span><br /><span class="row">TOTEM PLACEHOLDERS</span></h1>
+        </div>
+      </section>
+
+      <section id="missing" class="clip line" data-start="{{missing.start}}" data-duration="{{missing.length}}" data-track-index="1">
+        <div class="veil"></div>
+        <div class="text shadow"><h2 class="words">SEE WHAT IS MISSING</h2><div class="rule"></div></div>
+      </section>
+
+      <section id="hint" class="clip line" data-start="{{hint.start}}" data-duration="{{hint.length}}" data-track-index="1">
+        <div class="veil"></div>
+        <div class="text shadow"><h2 class="words">KNOW WHO TO ASK</h2><div class="rule"></div></div>
+      </section>
+
+      <div id="aim" class="clip" data-start="{{aim.start}}" data-duration="{{aim.length}}" data-track-index="2"><div class="inner"></div></div>
+      <div id="prompt" class="clip shadow" data-start="{{prompt.start}}" data-duration="{{prompt.length}}" data-track-index="3">
+        <div class="inner"><p class="verb"><img src="assets/key.png" alt="E" />{{verb}}</p><p class="thing">{{thing}}</p></div>
+      </div>
+      <div id="box" class="clip" data-start="{{box.start}}" data-duration="{{box.length}}" data-track-index="4">
+        <div class="inner"><div class="told">{{told}}</div><div class="divider"></div><p class="button"><i></i>Ok<i></i></p></div>
+      </div>
+
+      <section id="place" class="clip" data-start="{{place.start}}" data-duration="{{place.length}}" data-track-index="1">
+        <div class="veil"></div>
+        <div class="text shadow"><h2 class="words">EACH TOTEM<br />TAKES ITS PLACE</h2><div class="rule"></div></div>
+      </section>
+
+      <section id="full" class="clip line" data-start="{{full.start}}" data-duration="{{full.length}}" data-track-index="1">
+        <div class="veil"></div>
+        <div class="text shadow"><h2 class="words">THE FULL SET</h2><div class="rule"></div></div>
+      </section>
+
+      <section id="end" class="clip full center" data-start="{{end.start}}" data-duration="{{end.length}}" data-track-index="1">
+        <div class="stack shadow">
+          {{sigil}}
+          <h2 class="title"><span class="row">UNDERFORGE</span><br /><span class="row">TOTEM PLACEHOLDERS</span></h2>
+          <div class="rule"></div>
+          <p class="facts">No SKSE &nbsp;·&nbsp; Light plugin &nbsp;·&nbsp; Optional SkyUI menu</p>
+        </div>
+        <p class="notice shadow">Rendered in Blender from the files of the game, not in-game footage</p>
+      </section>
+
+      <div id="black" class="clip" data-start="0" data-duration="{{length}}" data-track-index="5"><div class="inner"></div></div>
+    </div>
+    <script>
+      const T = {{times}};
+      const FRAME = 1 / 30;
+      const tl = gsap.timeline({ paused: true });
+      const show = (target, from, to, at) => tl.fromTo(target, from, { ...to, immediateRender: false }, at);
+
+      // One line: its words come out of a blur, a rule draws itself under them, then nothing moves until they leave.
+      document.querySelectorAll(".words").forEach((line) => {
+        line.innerHTML = line.innerHTML.split(/<br\s*\/?>/).map((row) => row.trim().split(" ").map((w) => `<span class="word">${w}</span>`).join(" ")).join("<br />");
+      });
+      const line = (id) => {
+        const { start, end } = T[id];
+        tl.fromTo(`#${id} .veil`, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, start);
+        tl.fromTo(`#${id} .word`, { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out", stagger: 0.09 }, start + FRAME);
+        tl.fromTo(`#${id} .rule`, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out" }, start + 0.25);
+        show(`#${id} .text, #${id} .veil`, { opacity: 1 }, { opacity: 0, duration: 0.24, ease: "power2.in" }, end - 0.27);
+      };
+      ["missing", "hint", "place", "full"].forEach(line);
+
+      // The name comes with the light, letters closing in, as the game shows a place that has just been found.
+      const named = (id, at) => {
+        tl.fromTo(`#${id} .sigil .drawn`, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut", stagger: 0.12 }, at);
+        tl.fromTo(`#${id} .sigil .drawn`, { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.7, ease: "power1.inOut", stagger: 0.12 }, at + 0.7);
+        tl.fromTo(`#${id} .title .row`, { opacity: 0, filter: "blur(14px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out", stagger: 0.16 }, at + 0.15);
+      };
+      named("name", T.name.start);
+      tl.fromTo("#name .veil", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.out" }, T.name.start);
+      tl.fromTo("#name .edition", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, T.name.start + 0.6);
+      show("#name .stack, #name .veil", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.in" }, T.name.end - 0.33);
+
+      // The player aims, presses the key, reads.
+      tl.fromTo("#aim .inner", { opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, T.aim.start);
+      show("#aim .inner", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "none" }, T.press + 2 * FRAME);
+      tl.fromTo("#prompt .inner", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, T.prompt.start);
+      show("#prompt img", { scale: 1, filter: "brightness(1)" }, { scale: 0.84, filter: "brightness(1.9)", duration: 0.07, ease: "power2.out" }, T.press - 2 * FRAME);
+      show("#prompt .inner", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "none" }, T.press + 2 * FRAME);
+      tl.fromTo("#box .inner", { opacity: 0, scale: 0.965 }, { opacity: 1, scale: 1, duration: 0.26, ease: "power3.out" }, T.box.start);
+      show("#box .inner", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none" }, T.box.end - 0.13);
+
+      named("end", T.end.start + 0.1);
+      tl.fromTo("#end .rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out" }, T.end.start + 0.8);
+      tl.fromTo("#end .facts", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, T.end.start + 1.0);
+      tl.fromTo("#end .notice", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, T.end.start + 1.2);
+
+      tl.fromTo("#black .inner", { opacity: 1 }, { opacity: 0, duration: 1.1, ease: "power1.inOut" }, 0);
+      show("#black .inner", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.in" }, {{length}} - 0.67);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

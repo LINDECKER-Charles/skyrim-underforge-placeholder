@@ -359,6 +359,21 @@ def seen_at(camera, obj):
     return [round(v, 4) for v in (min(across), min(down), max(across), max(down))]
 
 
+def light(scene, fill, ambient, exposure):
+    """Lamps added to those of the room, share of its ambient light, and exposure of the picture."""
+    for lamp in [o for o in scene.objects if o.name.startswith("fill")]:
+        bpy.data.objects.remove(lamp)
+    for position, watts, colour in fill:
+        data = bpy.data.lights.new("fill", "POINT")
+        data.energy, data.color, data.shadow_soft_size = watts, colour, 0.4
+        lamp = bpy.data.objects.new("fill", data)
+        lamp.location = Vector(position) * UNIT
+        scene.collection.objects.link(lamp)
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = scene.world.light_settings.ao_factor = ambient
+    scene.view_settings.exposure = exposure
+    scene.view_settings.look = "AgX - Medium High Contrast"
+
+
 def shoot(shot, totems, haze, camera, out, draft):
     scene = bpy.context.scene
     width, height = shot.get("size", [1920, 1080])
@@ -377,18 +392,7 @@ def shoot(shot, totems, haze, camera, out, draft):
     camera.data.lens = shot.get("lens", 28)
     camera.data.clip_start = shot.get("near", 10) * UNIT  # what stands closer is not drawn
     camera.data.shift_x, camera.data.shift_y = shot.get("shift", (0, 0))
-    for lamp in [o for o in scene.objects if o.name.startswith("fill")]:
-        bpy.data.objects.remove(lamp)
-    for position, watts, colour in shot.get("fill", []):
-        data = bpy.data.lights.new("fill", "POINT")
-        data.energy, data.color, data.shadow_soft_size = watts, colour, 0.4
-        lamp = bpy.data.objects.new("fill", data)
-        lamp.location = Vector(position) * UNIT
-        scene.collection.objects.link(lamp)
-    ambient = shot.get("ambient", 1.0)
-    scene.world.node_tree.nodes["Background"].inputs[1].default_value = scene.world.light_settings.ao_factor = ambient
-    scene.view_settings.exposure = shot.get("exposure", 0.0)
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    light(scene, shot.get("fill", []), shot.get("ambient", 1.0), shot.get("exposure", 0.0))
     scene.render.filepath = str((out / f"{shot['name']}.png").resolve())
     bpy.ops.render.render(write_still=True)
     places = {name: seen_at(camera, glass) for name, (glass, _) in totems.items()}
@@ -412,4 +416,5 @@ def main():
         shoot(shot, totems, haze, camera, out, draft)
 
 
-main()
+if __name__ == "__main__":
+    main()

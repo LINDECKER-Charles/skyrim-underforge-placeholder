@@ -38,7 +38,7 @@ var totems = ours.EnumerateMajorRecords<IPlacedObjectGetter>()
         var glass = own.Resolve<IPlacedObjectGetter>(Property("Glass"));
         var model = own.Resolve<IStaticGetter>(glass.Base.FormKey).Model!;
         return new Totem(Path.GetFileNameWithoutExtension(model.File.GivenPath), Mesh(model)!, Mesh(forms.Resolve<IModeledGetter>(placed[Property("Totem")].Base.FormKey).Model)!,
-            Position(glass), Rotation(glass), glass.Scale ?? 1, Text("Hint"), Prompt(own.Resolve<IActivatorGetter>(t.Reference.Base.FormKey)), Prompt(forms.Resolve<IActivatorGetter>(placed[Property("Receptacle")].Base.FormKey)));
+            Position(glass), Rotation(glass), glass.Scale ?? 1, Text("Hint"), Text("EarlyHint"), Prompt(own.Resolve<IActivatorGetter>(t.Reference.Base.FormKey)), Prompt(forms.Resolve<IActivatorGetter>(placed[Property("Receptacle")].Base.FormKey)));
     })
     .ToList();
 
@@ -153,7 +153,7 @@ internal sealed record Swap(string Shape, string?[] Maps);
 
 internal sealed record Thing(string Id, string EditorId, string? Model, float[] Position, float[] Rotation, float Scale, List<Swap>? Swaps, Lamp? Light);
 
-internal sealed record Totem(string Name, string Glass, string Real, float[] Position, float[] Rotation, float Scale, string Hint, string[] Prompt, string[] Receptacle);
+internal sealed record Totem(string Name, string Glass, string Real, float[] Position, float[] Rotation, float Scale, string Hint, string EarlyHint, string[] Prompt, string[] Receptacle);
 
 internal static partial class Program
 {

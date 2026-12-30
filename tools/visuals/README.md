@@ -17,6 +17,13 @@ python tools/visuals/compose.py
 3. `compose.py` adds the titles, the captions, the hint and the names, whose text comes from the plugin and from the game,
    and the settings page, drawn from its script.
 
+`compose.py` lays the claws of `docs/images/emblem-claws-*.png`. They are versioned: `emblem.py` renders them again, without
+any file of the game.
+
+```
+blender -b --factory-startup --python-exit-code 3 --python tools/visuals/emblem.py -- docs/images --device gpu
+```
+
 Needs the build of the mod, Python 3.13 with Pillow, Blender 5.1 with an OptiX graphics card, and
 [PyNifly](https://github.com/BadDogSkyrim/PyNifly) (`PYNIFLY`: the folder that holds `io_scene_nifly`).
 
