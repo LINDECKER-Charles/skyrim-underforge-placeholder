@@ -3,7 +3,7 @@
     blender -b --factory-startup --python-exit-code 3 --python tools/visuals/emblem.py -- docs/images [--device cpu|gpu]
 """
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Studio, gold and claws of tools/visuals/emblem.py, skyrim-placeholder v1.1.0, by Charles Lindecker.
+# Studio, gold and claws of tools/visuals/emblem.py in skyrim-placeholder, by Charles Lindecker.
 import argparse
 import math
 import sys
